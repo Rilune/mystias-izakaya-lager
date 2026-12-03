@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    ============================================================================
+     Eigene pom.xml - für das Lagerverwaltungs Projekt hier in der Ausbildung
+     - Inspirirt am JavaTemplate von Kohrs ohne einfach nur zu kopieren.
+     + Theme entscheidung getroffen: Lager für das Izakaya von Mystia
+    ============================================================================
+     INHALT: stand 22.10.26
+     25  - (GAV) - "rilune.izakaya"
+     34  - PROPERTIES
+     45  - DEPENDENCY MANAGEMENT - (BOM)
+            -JUnit-5 -Log4j-2 -SLF4J
+     79  - DEPENDENCIES
+            -JUnit-5 -Logging-T1-T3
+     111 - REPORTING
+             -Javadoc -Surefire-Report
+     137 - BUILD
+             -Javadoc -Enforcer -JAR -Dependency -Site -Info -Version
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        ============================================================================
+         (GAV) - mein eigenes mit rilune und joa.
+        ============================================================================
+    -->
+    <groupId>rilune.izakaya</groupId>
+    <artifactId>mystias-izakaya-lager</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <!--
+        ============================================================================
+         PROPERTIES - zentrale Einstellungen
+        ============================================================================
+    -->
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>25</maven.compiler.release>
+        <javadoc.version>3.12.0</javadoc.version>
+    </properties>
+
+    <!--
+        ============================================================================
+         DEPENDENCY MANAGEMENT - (BOM) Liste zum managen der Versionen
+        ============================================================================
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- JUnit-5 -->
+            <dependency>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>5.14.4</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Log4j-2 -->
+            <dependency>
+                <groupId>org.apache.logging.log4j</groupId>
+                <artifactId>log4j-bom</artifactId>
+                <version>2.26.1</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- SLF4J -->
+            <dependency>
+                <groupId>org.slf4j</groupId>
+                <artifactId>slf4j-bom</artifactId>
+                <version>2.0.19</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <!--
+        ============================================================================
+         DEPENDENCIES - die Bibliotheken für aktuell JUnit & Logging
+        ============================================================================
+    -->
+    <dependencies>
+        <!-- JUnit-5 -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Logging-T1 (Schnittstelle) -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <!-- Logging-T2 (Brücke) -->
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-slf4j2-impl</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <!-- Logging-T3 (Implementierung) -->
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-core</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+    </dependencies>
+
+    <!--
+        ============================================================================
+         REPORTING - "mvn site"
+        ============================================================================
+    -->
+    <reporting>
+        <plugins>
+            <!-- Javadoc: erzeugt HTML-Dokumentationen ? -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>${javadoc.version}</version>
+                <configuration>
+                    <show>private</show>
+                    <doclint>none</doclint>
+                </configuration>
+            </plugin>
+            <!-- Surefire-Report: erstellt aus den Tests eine Tabelle -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-report-plugin</artifactId>
+                <version>3.6.0</version>
+            </plugin>
+        </plugins>
+    </reporting>
+
+    <!--
+        ============================================================================
+         BUILD - wie gebaut wird
+        ============================================================================
+        (Lifecycle):
+         validate -> compile -> test -> package -> verify -> install -> deploy
+    -->
+    <build>
+        <finalName>IzakayaLager</finalName>
+
+        <plugins>
+            <!-- Javadoc: . . . -->
+            <plugin>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>${javadoc.version}</version>
+                <configuration>
+                    <doclint>all,-missing</doclint>
+                </configuration>
+            </plugin>
+            <!-- Enforcer: -->
+            <plugin>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>3.6.3</version>
+                <executions>
+                    <!-- Ein Plugin-Ziel. . . -->
+                    <execution>
+                        <id>enforce</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <!-- Mindestens Maven 3.8.0 -->
+                                <requireMavenVersion>
+                                    <version>3.8.0</version>
+                                </requireMavenVersion>
+                                <!-- Mindestens JDK 25 -->
+                                <requireJavaVersion>
+                                    <version>25</version>
+                                </requireJavaVersion>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- JAR: -->
+            <plugin>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.5.1</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <addClasspath>true</addClasspath>
+                            <classpathPrefix>dependency/</classpathPrefix>
+                            <!-- Startklasse: im fall der umbenennung hier anpassen!-->
+                            <mainClass>rilune.izakaya.Main</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+            <!-- Dependency -->
+            <plugin>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.8.1</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                        <!-- Kopiert die Bibliotheken nach target/dependency, damit java -jar läuft -->
+                        <configuration>
+                            <includeScope>runtime</includeScope>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Site: -->
+            <plugin>
+                <artifactId>maven-site-plugin</artifactId>
+                <version>3.22.0</version>
+            </plugin>
+            <!-- Info-site:... -->
+            <plugin>
+                <artifactId>maven-project-info-reports-plugin</artifactId>
+                <version>3.9.0</version>
+            </plugin>
+            <!-- Version: -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>versions-maven-plugin</artifactId>
+                <version>2.22.0</version>
+                <configuration>
+                    <ignoredVersions>
+                        <ignoredVersion>(?i).*-(alpha|beta|m|rc)(-?\d+)?</ignoredVersion>
+                    </ignoredVersions>
+                    <allowMajorUpdates>false</allowMajorUpdates>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

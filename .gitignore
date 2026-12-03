@@ -1,0 +1,8 @@
+# Build-Ergebnisse (Maven)
+target/
+
+# Laufzeit-Logs
+logs/
+
+# Persönliche Editor-Einstellungen
+.vscode/
